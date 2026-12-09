@@ -34,9 +34,9 @@ class _AppWindowControlsState extends State<AppWindowControls> {
       final maximized = await _channel.invokeMethod<bool>('isMaximized');
       if (mounted && maximized != null) setState(() => _maximized = maximized);
     } on PlatformException {
-      // The controls are only active on the Windows runner.
+
     } on MissingPluginException {
-      // Other Flutter targets keep their standard window behavior.
+
     }
   }
 
@@ -51,9 +51,9 @@ class _AppWindowControlsState extends State<AppWindowControls> {
         await _channel.invokeMethod<void>(method);
       }
     } on PlatformException {
-      // The controls are only active on the Windows runner.
+
     } on MissingPluginException {
-      // Other Flutter targets keep their standard window behavior.
+
     }
   }
 

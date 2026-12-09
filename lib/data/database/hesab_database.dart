@@ -4,15 +4,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'migrations/hesab_migrations.dart';
 
-/// Owns Hesab's single local database connection.
-///
-/// Repositories should receive [database] through their constructors. UI
-/// widgets must not import this class or issue SQL queries directly.
 class HesabDatabase {
   HesabDatabase._([this._pathOverride]);
 
-  /// Creates an isolated database owner at [path], primarily for maintenance
-  /// workflows that need to operate on temporary database files.
   factory HesabDatabase.atPath(String path) => HesabDatabase._(path);
 
   static final HesabDatabase instance = HesabDatabase._();
@@ -50,8 +44,7 @@ class HesabDatabase {
         ),
       );
     } on Object {
-      // Do not retain a failed Future: callers can retry after fixing a
-      // filesystem or database problem.
+
       _opening = null;
       rethrow;
     }

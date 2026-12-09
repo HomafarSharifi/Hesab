@@ -87,7 +87,7 @@ class _JalaliDatePickerDialogState extends State<JalaliDatePickerDialog> {
       month: _visibleMonth.month,
       day: 1,
     ).toGregorian();
-    // Afghan weeks begin on Saturday.
+
     return (date.weekday + 1) % 7;
   }
 

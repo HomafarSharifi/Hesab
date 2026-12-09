@@ -16,33 +16,22 @@ namespace {
 
 constexpr const wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
-// Minimum outer-window dimensions in logical pixels. Keep these aligned with
-// ResponsiveDimensions in lib/core/layout/responsive_dimensions.dart.
 constexpr int kMinimumWindowWidth = 900;
 constexpr int kMinimumWindowHeight = 540;
 constexpr int kLinkedResizeStep = 8;
 
-/// Registry key for app theme preference.
-///
-/// A value of 0 indicates apps should use dark mode. A non-zero or missing
-/// value indicates apps should use light mode.
 constexpr const wchar_t kGetPreferredBrightnessRegKey[] =
   L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
 constexpr const wchar_t kGetPreferredBrightnessRegValue[] = L"AppsUseLightTheme";
 
-// The number of Win32Window objects that currently exist.
 static int g_active_window_count = 0;
 
 using EnableNonClientDpiScaling = BOOL __stdcall(HWND hwnd);
 
-// Scale helper to convert logical scaler values to physical using passed in
-// scale factor
 int Scale(int source, double scale_factor) {
   return static_cast<int>(source * scale_factor);
 }
 
-// Dynamically loads the |EnableNonClientDpiScaling| from the User32 module.
-// This API is only needed for PerMonitor V1 awareness mode.
 void EnableFullDpiSupportIfAvailable(HWND hwnd) {
   HMODULE user32_module = LoadLibraryA("User32.dll");
   if (!user32_module) {
@@ -57,14 +46,12 @@ void EnableFullDpiSupportIfAvailable(HWND hwnd) {
   FreeLibrary(user32_module);
 }
 
-}  // namespace
+}
 
-// Manages the Win32Window's window class registration.
 class WindowClassRegistrar {
  public:
   ~WindowClassRegistrar() = default;
 
-  // Returns the singleton registrar instance.
   static WindowClassRegistrar* GetInstance() {
     if (!instance_) {
       instance_ = new WindowClassRegistrar();
@@ -72,12 +59,8 @@ class WindowClassRegistrar {
     return instance_;
   }
 
-  // Returns the name of the window class, registering the class if it hasn't
-  // previously been registered.
   const wchar_t* GetWindowClass();
 
-  // Unregisters the window class. Should only be called if there are no
-  // instances of the window.
   void UnregisterWindowClass();
 
  private:
@@ -138,9 +121,6 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
-  // WS_POPUP prevents DWM from recreating a caption on this runner. Retain the
-  // thick frame and system window buttons so resizing and maximize semantics
-  // continue to work; WM_NCCALCSIZE makes the Flutter client area edge-to-edge.
   constexpr DWORD kFramelessWindowStyle =
       WS_POPUP | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU;
   HWND window = CreateWindow(
@@ -165,7 +145,6 @@ bool Win32Window::Show() {
   return ShowWindow(window_handle_, SW_SHOWNORMAL);
 }
 
-// static
 LRESULT CALLBACK Win32Window::WndProc(HWND const window,
                                       UINT const message,
                                       WPARAM const wparam,
@@ -254,7 +233,6 @@ bool Win32Window::IsMaximizeButtonHit(HWND const window,
   RECT client{};
   if (!GetClientRect(window, &client)) return false;
 
-  // Keep these dimensions aligned with the 34 logical-pixel Flutter controls.
   const int button_size = MulDiv(34, GetDpiForWindow(window), 96);
   const RECT maximize_button = {client.right - button_size * 2, 0,
                                 client.right - button_size, button_size};
@@ -405,8 +383,7 @@ Win32Window::MessageHandler(HWND hwnd,
     }
 
     case WM_NCCALCSIZE:
-      // Remove the non-client title bar and border while retaining the
-      // thick-frame style for native resize gestures and snap layouts.
+
       if (wparam != 0) {
         return 0;
       }
@@ -415,9 +392,7 @@ Win32Window::MessageHandler(HWND hwnd,
     case WM_NCHITTEST: {
       if (IsMaximizeButtonHit(hwnd, lparam)) return HTMAXBUTTON;
       if (IsWindowControlsHit(hwnd, lparam)) return HTCLIENT;
-      // Compute resize zones directly from the physical window bounds. The
-      // default hit test can report client hits for a popup-style frameless
-      // window even where the thick-frame resize cursor is expected.
+
       if (IsZoomed(hwnd)) return HTCLIENT;
       POINT point{GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam)};
       RECT bounds{};
@@ -479,7 +454,7 @@ Win32Window::MessageHandler(HWND hwnd,
     case WM_SIZE: {
       RECT rect = GetClientArea();
       if (child_content_ != nullptr) {
-        // Size and position the child window.
+
         MoveWindow(child_content_, rect.left, rect.top, rect.right - rect.left,
                    rect.bottom - rect.top, TRUE);
       }
@@ -588,12 +563,12 @@ void Win32Window::SetQuitOnClose(bool quit_on_close) {
 }
 
 bool Win32Window::OnCreate() {
-  // No-op; provided for subclasses.
+
   return true;
 }
 
 void Win32Window::OnDestroy() {
-  // No-op; provided for subclasses.
+
 }
 
 void Win32Window::UpdateTheme(HWND const window) {

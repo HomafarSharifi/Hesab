@@ -139,9 +139,9 @@ class _WindowDragArea extends StatelessWidget {
     try {
       await _channel.invokeMethod<void>('startDragging');
     } on PlatformException {
-      // The custom drag area is only active on the Windows runner.
+
     } on MissingPluginException {
-      // Other Flutter targets keep their standard window behavior.
+
     }
   }
 

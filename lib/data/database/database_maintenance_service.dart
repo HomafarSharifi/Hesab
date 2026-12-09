@@ -5,7 +5,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'hesab_database.dart';
 import 'migrations/hesab_migrations.dart';
 
-/// Creates and installs complete, validated local database backups.
 class DatabaseMaintenanceService {
   DatabaseMaintenanceService(
     this._database, {
@@ -36,7 +35,7 @@ class DatabaseMaintenanceService {
         final heldPrevious = previous;
         if (heldPrevious != null && await heldPrevious.exists()) {
           try {
-            // Do not overwrite a file that may have appeared concurrently.
+
             if (!await destination.exists()) {
               await heldPrevious.rename(destination.path);
               previous = null;
@@ -55,13 +54,11 @@ class DatabaseMaintenanceService {
         Error.throwWithStackTrace(promotionError, promotionStack);
       }
 
-      // The new backup is in place. Failure to remove this extra old copy
-      // must not turn a successful replacement into a reported failure.
       if (previous != null && await previous.exists()) {
         try {
           await previous.delete();
         } on FileSystemException {
-          // Preserve the old copy if the filesystem will not remove it.
+
         }
       }
     } finally {
@@ -69,7 +66,7 @@ class DatabaseMaintenanceService {
         try {
           await partial.delete();
         } on FileSystemException {
-          // A failed cleanup leaves only the uniquely named temporary file.
+
         }
       }
     }
@@ -214,10 +211,6 @@ class DatabaseMaintenanceService {
   }
 }
 
-/// Installs a completed backup file at its destination.
-///
-/// Injectable so backup promotion failures can be tested without relying on
-/// platform-specific file locking or rename semantics.
 typedef BackupFileInstaller = Future<File> Function(
   File source,
   String destinationPath,

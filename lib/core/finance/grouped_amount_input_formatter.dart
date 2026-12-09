@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 
-/// Formats money as it is typed while keeping the decimal portion editable.
 class GroupedAmountInputFormatter extends TextInputFormatter {
   const GroupedAmountInputFormatter();
 

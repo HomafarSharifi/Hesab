@@ -1,8 +1,6 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Centered empty screen content. Add the named SVG under
-/// `asset/illustrations/`; until then, a themed icon keeps the layout usable.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     required this.illustration,

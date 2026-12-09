@@ -1,7 +1,5 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-/// Schema changes are append-only. Increment [currentVersion] and add a
-/// migration case whenever the persisted schema changes.
 abstract final class HesabMigrations {
   static const currentVersion = 8;
 
@@ -410,8 +408,6 @@ abstract final class HesabMigrations {
     ''');
   }
 
-  /// Converts the persisted quantity from thousandths to hundredths. Legacy
-  /// values are rounded to the nearest hundredth using positive half-up.
   static Future<void> _migrateVersion2(DatabaseExecutor database) async {
     await database.execute('DROP TRIGGER expense_immutable_update');
     await database.execute('DROP TRIGGER expense_immutable_delete');

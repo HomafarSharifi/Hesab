@@ -19,11 +19,9 @@ bool FlutterWindow::OnCreate() {
 
   RECT frame = GetClientArea();
 
-  // The size here must match the window dimensions to avoid unnecessary surface
-  // creation / destruction in the startup path.
   flutter_controller_ = std::make_unique<flutter::FlutterViewController>(
       frame.right - frame.left, frame.bottom - frame.top, project_);
-  // Ensure that basic setup of the controller was successful.
+
   if (!flutter_controller_->engine() || !flutter_controller_->view()) {
     return false;
   }
@@ -89,9 +87,6 @@ bool FlutterWindow::OnCreate() {
     this->Show();
   });
 
-  // Flutter can complete the first frame before the "show window" callback is
-  // registered. The following call ensures a frame is pending to ensure the
-  // window is shown. It is a no-op if the first frame hasn't completed yet.
   flutter_controller_->ForceRedraw();
 
   return true;
@@ -113,8 +108,7 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
-  // Frameless move/resize and maximize-button clicks use the native
-  // non-client path so Windows can handle the window action and Snap Layouts.
+
   if (message == WM_NCLBUTTONDOWN && wparam != HTMAXBUTTON) {
     return DefWindowProc(hwnd, message, wparam, lparam);
   }
@@ -128,8 +122,6 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
   }
 
-  // Native non-client hit testing must take precedence so Flutter never turns
-  // resize borders into client input. All other messages remain Flutter-first.
   if (message == WM_NCCALCSIZE || message == WM_NCHITTEST ||
       message == WM_GETMINMAXINFO || message == WM_SIZING) {
     return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
@@ -148,7 +140,6 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     }
   }
 
-  // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =
         flutter_controller_->HandleTopLevelWindowProc(hwnd, message, wparam,

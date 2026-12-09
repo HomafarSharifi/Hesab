@@ -7,11 +7,11 @@ class NameNormalizer {
       if (_isIgnored(rune)) continue;
 
       final normalized = switch (rune) {
-        0x0643 => 0x06A9, // Arabic kaf -> Persian kaf
-        0x064A || 0x0649 => 0x06CC, // Arabic yeh/alef maksura -> Persian yeh
-        0x0622 || 0x0623 || 0x0625 => 0x0627, // Alif variants -> alif
-        0x0624 => 0x0648, // Waw with hamza -> waw
-        0x0626 => 0x06CC, // Yeh with hamza -> Persian yeh
+        0x0643 => 0x06A9,
+        0x064A || 0x0649 => 0x06CC,
+        0x0622 || 0x0623 || 0x0625 => 0x0627,
+        0x0624 => 0x0648,
+        0x0626 => 0x06CC,
         >= 0x0660 && <= 0x0669 => rune - 0x0660 + 0x30,
         >= 0x06F0 && <= 0x06F9 => rune - 0x06F0 + 0x30,
         _ => rune,
@@ -23,11 +23,11 @@ class NameNormalizer {
   }
 
   static bool _isIgnored(int rune) =>
-      rune == 0x0640 || // Tatweel
-      (rune >= 0x064B && rune <= 0x065F) || // Arabic vowel marks
+      rune == 0x0640 ||
+      (rune >= 0x064B && rune <= 0x065F) ||
       rune == 0x0670 ||
-      rune == 0x200C || // ZWNJ
-      rune == 0x200D || // ZWJ
+      rune == 0x200C ||
+      rune == 0x200D ||
       rune == 0x200E ||
       rune == 0x200F ||
       (rune >= 0x202A && rune <= 0x202E) ||

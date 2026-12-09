@@ -11,9 +11,9 @@ class AppWindowResizeHandles extends StatelessWidget {
     try {
       await _channel.invokeMethod<void>('startResizing', edge);
     } on PlatformException {
-      // The resize handles are only active on the Windows runner.
+
     } on MissingPluginException {
-      // Other Flutter targets keep their standard window behavior.
+
     }
   }
 

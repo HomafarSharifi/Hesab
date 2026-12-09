@@ -45,7 +45,7 @@ class _DatabaseBootstrapState extends State<DatabaseBootstrap> {
     try {
       await const ThemeModeStore().save(mode);
     } on Object {
-      // Keep the current session usable if the preference cannot be written.
+
     }
   }
 
@@ -56,7 +56,7 @@ class _DatabaseBootstrapState extends State<DatabaseBootstrap> {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done &&
             !snapshot.hasError) {
-          // Avoid showing a light splash while the saved theme is being read.
+
           return const SizedBox.shrink();
         }
         _themeMode ??= snapshot.hasError

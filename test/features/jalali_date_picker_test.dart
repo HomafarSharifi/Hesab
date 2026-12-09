@@ -52,17 +52,14 @@ void main() {
       );
     }
 
-    // Typing digits step by step
     expect(format('', '1403').text, '1403');
     expect(format('1403', '14030').text, '1403-0');
     expect(format('1403-0', '1403-08').text, '1403-08');
     expect(format('1403-08', '1403-081').text, '1403-08-1');
     expect(format('1403-08-1', '1403-08-15').text, '1403-08-15');
 
-    // Persian digits normalization
     expect(format('', '۱۴۰۳۰۸۱۵').text, '1403-08-15');
 
-    // Backspacing over hyphen deletes character before hyphen as well
     final backspacedFromMonth = formatter.formatEditUpdate(
       const TextEditingValue(text: '1403-08-'),
       const TextEditingValue(
@@ -107,13 +104,11 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    // Tap header month/year to open date input dialog
     await tester.tap(find.text('حمل 1403'));
     await tester.pumpAndSettle();
 
     expect(find.text('رفتن به تاریخ جلالی'), findsOneWidget);
 
-    // Enter a new date e.g. 1403-08-15 (15 Aqrab 1403 = Nov 5, 2024)
     final textField = find.byType(TextField);
     await tester.enterText(textField, '14030815');
     await tester.pumpAndSettle();
@@ -123,7 +118,6 @@ void main() {
     await tester.tap(find.text('رفتن'));
     await tester.pumpAndSettle();
 
-    // Verify calendar updated to Aqrab 1403 and selected day is 15
     expect(find.text('عقرب 1403'), findsOneWidget);
     expect(find.textContaining('15 عقرب 1403'), findsOneWidget);
 

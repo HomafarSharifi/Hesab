@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
-/// Stores an explicit theme choice separately from the financial database.
 class ThemeModeStore {
   const ThemeModeStore();
 

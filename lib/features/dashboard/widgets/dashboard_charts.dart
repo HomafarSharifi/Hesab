@@ -787,7 +787,6 @@ class _ReferenceCategoryBreakdownCardState
       return null;
     }
 
-    // Matches the top-centered arch of the largest category
     final firstSweep = values.first / total * math.pi * 2;
     final startOffset = -math.pi / 2 - firstSweep / 2;
     final rawAngle = math.atan2(point.dy - center.dy, point.dx - center.dx);
@@ -1066,7 +1065,6 @@ class _ReferenceDonutPainter extends CustomPainter {
       return;
     }
 
-    // Centers the largest category across the top arch (9 o'clock -> 3 o'clock at 50%)
     final firstSweep = values.first / total * math.pi * 2;
     var startAngle = -math.pi / 2 - firstSweep / 2;
 
