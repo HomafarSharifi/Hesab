@@ -298,7 +298,9 @@ class CatalogRepository {
     final rows = await _database.rawQuery('''
       SELECT w.wallet_id, w.wallet_name, w.archived_at, w.created_at, w.description, b.balance_minor,
         (SELECT COUNT(*) FROM purchase_wallet_allocation a
-         WHERE a.wallet_id = w.wallet_id) AS purchase_count
+         WHERE a.wallet_id = w.wallet_id) AS purchase_count,
+        (SELECT COUNT(*) FROM wallet_transaction t
+         WHERE t.wallet_id = w.wallet_id) AS transaction_count
       FROM wallet w
       JOIN wallet_balances b ON b.wallet_id = w.wallet_id
       ${includeArchived ? '' : 'WHERE w.archived_at IS NULL'}
@@ -379,6 +381,11 @@ class CatalogRepository {
     if (await _referenceCount('wallet_transaction', 'wallet_id', id) > 0) {
       throw const AppFailure('این کیف پول سابقه تراکنش دارد و حذف نمی‌شود.');
     }
+    await _database.delete(
+      'wallet_activity',
+      where: 'wallet_id = ?',
+      whereArgs: [id],
+    );
     await _database.delete('wallet', where: 'wallet_id = ?', whereArgs: [id]);
   }
 

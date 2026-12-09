@@ -62,6 +62,7 @@ class WalletRecord {
     required this.name,
     required this.balanceMinor,
     this.purchaseCount = 0,
+    this.transactionCount = 0,
     this.archivedAt,
     this.createdAt,
     this.description,
@@ -71,6 +72,7 @@ class WalletRecord {
   final String name;
   final int balanceMinor;
   final int purchaseCount;
+  final int transactionCount;
   final String? archivedAt;
   final String? createdAt;
   final String? description;
@@ -80,6 +82,7 @@ class WalletRecord {
     name: map['wallet_name']! as String,
     balanceMinor: map['balance_minor']! as int,
     purchaseCount: map['purchase_count'] as int? ?? 0,
+    transactionCount: map['transaction_count'] as int? ?? 0,
     archivedAt: map['archived_at'] as String?,
     createdAt: map['created_at'] as String?,
     description: map['description'] as String?,

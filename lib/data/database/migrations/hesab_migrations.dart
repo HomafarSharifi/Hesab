@@ -3,7 +3,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// Schema changes are append-only. Increment [currentVersion] and add a
 /// migration case whenever the persisted schema changes.
 abstract final class HesabMigrations {
-  static const currentVersion = 7;
+  static const currentVersion = 8;
 
   static Future<void> onCreate(Database database, int version) =>
       migrate(database, fromVersion: 0, toVersion: version);
@@ -46,10 +46,28 @@ abstract final class HesabMigrations {
         case 7:
           await _migrateVersion7(database);
           break;
+        case 8:
+          await _migrateVersion8(database);
+          break;
         default:
           throw StateError('No Hesab database migration exists for v$version.');
       }
     }
+  }
+
+  static Future<void> _migrateVersion8(DatabaseExecutor database) async {
+    await database.execute('DROP TRIGGER wallet_activity_immutable_delete');
+    await database.execute('''
+      CREATE TRIGGER wallet_activity_immutable_delete
+      BEFORE DELETE ON wallet_activity
+      WHEN EXISTS (
+        SELECT 1 FROM wallet_transaction
+        WHERE wallet_id = OLD.wallet_id
+      )
+      BEGIN
+        SELECT RAISE(ABORT, 'wallet_activity_is_immutable');
+      END
+    ''');
   }
 
   static Future<void> _migrateVersion4(DatabaseExecutor database) async {

@@ -240,6 +240,42 @@ class _WalletScreenState extends State<WalletScreen> {
     }
   }
 
+  Future<void> _delete(WalletRecord wallet) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('حذف کیف پول'),
+        content: Text(
+          '«${wallet.name}» برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('حذف دائمی'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await widget.services.catalog.deleteWallet(wallet.id);
+      if (!mounted) return;
+      setState(() {
+        _selected = null;
+        _history = false;
+        _revision++;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('کیف پول حذف شد.')));
+    } catch (error) {
+      _message(error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
@@ -384,10 +420,19 @@ class _WalletScreenState extends State<WalletScreen> {
                 if (v == 'archive') _archive(wallet);
                 if (v == 'withdraw') _withdraw(wallet);
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('ویرایش کیف پول')),
-                PopupMenuItem(value: 'withdraw', child: Text('برداشت پول')),
-                PopupMenuItem(value: 'archive', child: Text('بایگانی کیف پول')),
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: Text('ویرایش کیف پول'),
+                ),
+                const PopupMenuItem(
+                  value: 'withdraw',
+                  child: Text('برداشت پول'),
+                ),
+                const PopupMenuItem(
+                  value: 'archive',
+                  child: Text('بایگانی کیف پول'),
+                ),
               ],
               icon: const Icon(Icons.more_vert),
             ),
@@ -417,6 +462,20 @@ class _WalletScreenState extends State<WalletScreen> {
               label: const Text('افزودن پول'),
             ),
           ),
+          if (wallet.transactionCount == 0) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: () => _delete(wallet),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('حذف کیف پول'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           Row(
             children: [
