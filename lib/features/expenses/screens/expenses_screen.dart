@@ -86,7 +86,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       ]);
       if (!mounted) return;
       if (wallets.isEmpty) {
-        _message('برای ثبت خرید، نخست از بخش کیف پول یک کیف پول بسازید.');
+        widget.onCreateWallet();
         return;
       }
       final input = await showDialog<PurchaseInput>(

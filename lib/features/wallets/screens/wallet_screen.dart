@@ -63,8 +63,13 @@ class WalletActivityPresentation {
 }
 
 class WalletScreen extends StatefulWidget {
-  const WalletScreen({required this.services, super.key});
+  const WalletScreen({
+    required this.services,
+    this.newWalletRequest = 0,
+    super.key,
+  });
   final HesabServices services;
+  final int newWalletRequest;
   @override
   State<WalletScreen> createState() => _WalletScreenState();
 }
@@ -73,6 +78,26 @@ class _WalletScreenState extends State<WalletScreen> {
   int _revision = 0;
   WalletRecord? _selected;
   bool _history = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.newWalletRequest > 0) _scheduleCreateWallet();
+  }
+
+  @override
+  void didUpdateWidget(covariant WalletScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.newWalletRequest != widget.newWalletRequest) {
+      _scheduleCreateWallet();
+    }
+  }
+
+  void _scheduleCreateWallet() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _create();
+    });
+  }
 
   void _refresh() {
     if (mounted) setState(() => _revision++);

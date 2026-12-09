@@ -41,11 +41,19 @@ class _HesabShellState extends State<HesabShell> {
   DateTime? _customFrom;
   DateTime? _customTo;
   int _newExpenseRequest = 0;
+  int _newWalletRequest = 0;
 
   void _startNewExpense() {
     setState(() {
       _selectedIndex = 1;
       _newExpenseRequest++;
+    });
+  }
+
+  void _startNewWallet() {
+    setState(() {
+      _selectedIndex = 3;
+      _newWalletRequest++;
     });
   }
 
@@ -249,7 +257,7 @@ class _HesabShellState extends State<HesabShell> {
       toDate: _periodTo,
       selectedPeriod: _selectedPeriod,
       onAddFunds: () => setState(() => _selectedIndex = 3),
-      onCreateWallet: () => setState(() => _selectedIndex = 3),
+      onCreateWallet: _startNewWallet,
       onCreatePurchase: _startNewExpense,
     ),
     1 => ExpensesScreen(
@@ -257,16 +265,19 @@ class _HesabShellState extends State<HesabShell> {
       fromDate: _periodFrom,
       toDate: _periodTo,
       newPurchaseRequest: _newExpenseRequest,
-      onCreateWallet: () => setState(() => _selectedIndex = 3),
+      onCreateWallet: _startNewWallet,
     ),
     2 => CatalogScreen(services: widget.services),
-    3 => WalletScreen(services: widget.services),
+    3 => WalletScreen(
+      services: widget.services,
+      newWalletRequest: _newWalletRequest,
+    ),
     4 => ReportsScreen(
       services: widget.services,
       fromDate: _periodFrom,
       toDate: _periodTo,
       onCreatePurchase: _startNewExpense,
-      onCreateWallet: () => setState(() => _selectedIndex = 3),
+      onCreateWallet: _startNewWallet,
     ),
     _ => SettingsScreen(
       services: widget.services,
