@@ -1,4 +1,6 @@
-import 'package:file_picker/file_picker.dart';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart' as file_picker;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/hesab_services.dart';
@@ -19,19 +21,32 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  static const _version = '۱.۰.۰';
+  static const _version = '1.0.0';
   bool _busy = false;
 
   Future<void> _backup() async {
-    final path = await FilePicker.platform.saveFile(
+    final uri = await file_picker.FilePicker.saveFile(
       dialogTitle: 'ذخیره نسخه پشتیبان',
       fileName: 'hesab_backup.sqlite3',
-      type: FileType.custom,
-      allowedExtensions: const ['sqlite3', 'db'],
-      lockParentWindow: true,
+      bytes: Uint8List(0),
+      darwinOptions: const file_picker.DarwinOptions(
+        saveExtensions: ['sqlite3', 'db'],
+        enforceSaveExtension: false,
+      ),
+      windowsOptions: const file_picker.WindowsOptions(
+        saveExtensions: ['sqlite3', 'db'],
+        enforceSaveExtension: false,
+        lockParentWindow: true,
+      ),
+      linuxOptions: const file_picker.LinuxOptions(
+        saveExtensions: ['sqlite3', 'db'],
+        lockParentWindow: true,
+      ),
     );
+    final path = uri?.toFilePath();
     if (path == null || !mounted) return;
-    final target = path.toLowerCase().endsWith('.sqlite3') ||
+    final target =
+        path.toLowerCase().endsWith('.sqlite3') ||
             path.toLowerCase().endsWith('.db')
         ? path
         : '$path.sqlite3';
@@ -41,20 +56,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _restore() async {
     final confirmed = await _confirm(
       title: 'بازیابی نسخه پشتیبان؟',
-      message:
-          'تمام دیتا فعلی با دیتا فایل پشتیبان جایگزین می‌شود. پیش از ادامه، یک نسخه پشتیبان از دیتا فعلی بگیرید.',
+      message: 'تمام دیتا فعلی با دیتا فایل پشتیبان جایگزین می‌شود. پیش از ادامه، یک نسخه پشتیبان از دیتا فعلی بگیرید.',
       action: 'انتخاب فایل',
     );
     if (!confirmed || !mounted) return;
-    final result = await FilePicker.platform.pickFiles(
+    final result = await file_picker.FilePicker.pickFiles(
       dialogTitle: 'انتخاب فایل پشتیبان حساب',
-      type: FileType.custom,
+      type: file_picker.FileType.custom,
       allowedExtensions: const ['sqlite3', 'db'],
-      lockParentWindow: true,
     );
-    final path = result == null || result.files.isEmpty
-        ? null
-        : result.files.single.path;
+    final path = result.isEmpty ? null : result.single.path;
     if (path == null) return;
     final success = await _run(
       () => widget.services.databaseMaintenance.restore(path),
@@ -290,9 +301,7 @@ class _SettingsAction extends StatelessWidget {
         subtitle,
         style: const TextStyle(fontSize: HesabTheme.fontBody),
       ),
-      trailing: onTap == null
-          ? null
-          : const Icon(Icons.chevron_right_rounded),
+      trailing: onTap == null ? null : const Icon(Icons.chevron_right_rounded),
       onTap: onTap,
     );
   }

@@ -3,7 +3,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// Schema changes are append-only. Increment [currentVersion] and add a
 /// migration case whenever the persisted schema changes.
 abstract final class HesabMigrations {
-  static const currentVersion = 6;
+  static const currentVersion = 7;
 
   static Future<void> onCreate(Database database, int version) =>
       migrate(database, fromVersion: 0, toVersion: version);
@@ -42,6 +42,9 @@ abstract final class HesabMigrations {
           break;
         case 6:
           await _migrateVersion6(database);
+          break;
+        case 7:
+          await _migrateVersion7(database);
           break;
         default:
           throw StateError('No Hesab database migration exists for v$version.');
@@ -176,6 +179,13 @@ abstract final class HesabMigrations {
     await database.execute(
       'CREATE UNIQUE INDEX IF NOT EXISTS item_normalized_name_category_idx '
       'ON item(normalized_name, category_id)',
+    );
+  }
+
+  static Future<void> _migrateVersion7(DatabaseExecutor database) async {
+    await database.execute(
+      'CREATE INDEX wallet_transaction_date_idx '
+      'ON wallet_transaction(transaction_date DESC, transaction_id DESC)',
     );
   }
 

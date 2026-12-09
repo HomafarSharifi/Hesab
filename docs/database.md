@@ -4,7 +4,7 @@
 
 Hesab opens one SQLite database at startup and keeps the connection for the app session. On Windows, the file is stored at `%LOCALAPPDATA%/Hesab/hesab.sqlite3`, outside the repository and in local per-user app data. `sqflite_common_ffi` supplies the sqflite API backed by bundled SQLite for Windows desktop.
 
-The database is initialized by `HesabDatabase`. It enables and checks SQLite foreign-key enforcement on every opened connection. Version upgrades are append-only in `HesabMigrations`; the current schema version is 6. Never edit a migration that has shipped. Add a new numbered migration and raise `currentVersion` instead.
+The database is initialized by `HesabDatabase`. It enables and checks SQLite foreign-key enforcement on every opened connection. Version upgrades are append-only in `HesabMigrations`; the current schema version is 7. Never edit a migration that has shipped. Add a new numbered migration and raise `currentVersion` instead.
 
 ## Version 1 schema and later changes
 
@@ -18,6 +18,7 @@ The migration adapts the logical tables in `database schema.txt`:
 - Version 4 adds optional wallet descriptions and an append-only `wallet_activity` audit table. Wallet creation, deposits, and metadata edits are logged transactionally; existing wallets and deposits are backfilled. The wallet activity screen shows only those profile and deposit events. Purchases, withdrawals, and reversals remain in the financial transaction ledger for balance, expense, and correction accounting, but are not shown as wallet activity.
 - Version 5 corrects `wallet_balances` so a reversed purchase offsets its original allocation exactly once.
 - Version 6 deduplicates any existing items sharing `(normalized_name, category_id)` (repointing historical expenses to the canonical item) and adds a unique index on `item(normalized_name, category_id)`.
+- Version 7 adds a date-leading transaction index for global transaction and expense lists, which are ordered by descending transaction date and ID.
 - Foreign keys use `ON DELETE RESTRICT` so referenced categories, units, items, wallets, and transactions must be archived instead of removed.
 
 The application has one currency (AFN), so currency is not repeated in each row. Dates are stored as ISO `YYYY-MM-DD` Gregorian dates; the UI converts them to the Afghan Jalali calendar for display.

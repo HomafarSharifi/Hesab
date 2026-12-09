@@ -26,13 +26,27 @@ class ExpenseExportFileSaver {
   static Future<String?> _pickNativeLocation(
     String fileName,
     String extension,
-  ) => FilePicker.platform.saveFile(
-    dialogTitle: 'خروجی گرفتن مصارف',
-    fileName: fileName,
-    type: FileType.custom,
-    allowedExtensions: [extension],
-    lockParentWindow: true,
-  );
+  ) async {
+    final uri = await FilePicker.saveFile(
+      dialogTitle: 'خروجی گرفتن مصارف',
+      fileName: fileName,
+      bytes: Uint8List(0),
+      darwinOptions: DarwinOptions(
+        saveExtensions: [extension],
+        enforceSaveExtension: false,
+      ),
+      windowsOptions: WindowsOptions(
+        saveExtensions: [extension],
+        enforceSaveExtension: false,
+        lockParentWindow: true,
+      ),
+      linuxOptions: LinuxOptions(
+        saveExtensions: [extension],
+        lockParentWindow: true,
+      ),
+    );
+    return uri?.toFilePath();
+  }
 }
 
 typedef ExportSaveLocationPicker = Future<String?> Function(
