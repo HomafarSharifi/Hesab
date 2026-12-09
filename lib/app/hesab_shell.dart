@@ -61,6 +61,14 @@ class _HesabShellState extends State<HesabShell> {
     setState(() {
       _selectedIndex = index;
       _newExpenseRequest = 0;
+      _newWalletRequest = 0;
+    });
+  }
+
+  void _showWallets() {
+    setState(() {
+      _selectedIndex = 3;
+      _newWalletRequest = 0;
     });
   }
 
@@ -256,7 +264,7 @@ class _HesabShellState extends State<HesabShell> {
       fromDate: _periodFrom,
       toDate: _periodTo,
       selectedPeriod: _selectedPeriod,
-      onAddFunds: () => setState(() => _selectedIndex = 3),
+      onAddFunds: _showWallets,
       onCreateWallet: _startNewWallet,
       onCreatePurchase: _startNewExpense,
     ),

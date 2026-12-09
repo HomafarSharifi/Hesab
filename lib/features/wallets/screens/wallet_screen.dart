@@ -370,6 +370,10 @@ class _WalletScreenState extends State<WalletScreen> {
         children: [
           _backHeader(
             'جزئیات کیف پول',
+            titleStyle: const TextStyle(
+              fontWeight: FontWeight.w500,
+              fontSize: 15,
+            ),
             onBack: () => setState(() {
               _selected = null;
               _history = false;
@@ -538,13 +542,21 @@ class _WalletScreenState extends State<WalletScreen> {
     String title, {
     required VoidCallback onBack,
     Widget? trailing,
+    TextStyle? titleStyle,
   }) => Row(
     children: [
-      IconButton(onPressed: onBack, icon: const Icon(Icons.arrow_forward)),
+      IconButton(
+        onPressed: onBack,
+        icon: Transform.flip(
+          flipX: true,
+          child: Icon(Icons.arrow_forward),
+        ),
+      ),
       Expanded(
         child: Text(
           title,
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 19),
+          style: titleStyle ??
+              const TextStyle(fontWeight: FontWeight.w700, fontSize: 19),
         ),
       ),
       ?trailing,
