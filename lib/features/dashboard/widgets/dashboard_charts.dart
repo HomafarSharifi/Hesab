@@ -41,6 +41,8 @@ class _ItemExpenseTrendCardState extends State<ItemExpenseTrendCard> {
   int? _hoveredIndex;
   String? _requestedKey;
   Future<Map<String, int>>? _chartFuture;
+  int? _yearOptionsItemId;
+  Future<Map<String, int>>? _yearOptionsFuture;
   final _yearScrollController = ScrollController();
 
   int get _activeYear => widget.selectedPeriod == 2
@@ -70,6 +72,12 @@ class _ItemExpenseTrendCardState extends State<ItemExpenseTrendCard> {
         : widget.items.isEmpty
         ? null
         : widget.items.first.id;
+    if (selectedId != _yearOptionsItemId) {
+      _yearOptionsItemId = selectedId;
+      _yearOptionsFuture = selectedId == null
+          ? null
+          : widget.loadYearlyExpenses(itemId: selectedId);
+    }
     final activeYear = _activeYear;
     final chartKey = '$selectedId-$activeYear-$_yearView';
     if (selectedId != null && chartKey != _requestedKey) {
@@ -81,11 +89,6 @@ class _ItemExpenseTrendCardState extends State<ItemExpenseTrendCard> {
               jalaliYear: activeYear,
             );
     }
-    final currentJalaliYear = JalaliDate.fromGregorian(DateTime.now()).year;
-    final years = List<int>.generate(
-      currentJalaliYear - 1392,
-      (index) => currentJalaliYear - index,
-    );
     final selectedItem = widget.items.where((item) => item.id == selectedId);
     final selectedItemName = selectedItem.isEmpty
         ? 'انتخاب جنس'
@@ -128,20 +131,30 @@ class _ItemExpenseTrendCardState extends State<ItemExpenseTrendCard> {
                 }),
               ),
               if (!_yearView)
-                _FilterMenuButton<int>(
-                  label: _chartDariDigits(activeYear.toString()),
-                  selected: activeYear,
-                  options: [
-                    for (final year in years)
-                      (year, _chartDariDigits(year.toString())),
-                  ],
-                  onSelected: (value) => setState(() {
-                    _year = value;
-                    if (widget.selectedPeriod == 2) {
-                      _customYearOverride = value;
+                FutureBuilder<Map<String, int>>(
+                  future: _yearOptionsFuture,
+                  builder: (context, snapshot) {
+                    final years = _yearRange(snapshot.data);
+                    if (snapshot.connectionState == ConnectionState.waiting ||
+                        years.isEmpty) {
+                      return const SizedBox.shrink();
                     }
-                    _hoveredIndex = null;
-                  }),
+                    return _FilterMenuButton<int>(
+                      label: _chartDariDigits(activeYear.toString()),
+                      selected: activeYear,
+                      options: [
+                        for (final year in years)
+                          (year, _chartDariDigits(year.toString())),
+                      ],
+                      onSelected: (value) => setState(() {
+                        _year = value;
+                        if (widget.selectedPeriod == 2) {
+                          _customYearOverride = value;
+                        }
+                        _hoveredIndex = null;
+                      }),
+                    );
+                  },
                 ),
               _FilterMenuButton<int>(
                 label: selectedItemName,
@@ -302,11 +315,7 @@ class _ItemExpenseTrendCardState extends State<ItemExpenseTrendCard> {
         .map((entry) => int.parse(entry.key))
         .toList()
       ..sort();
-    if (years.isEmpty) return const [];
-    return List<int>.generate(
-      years.last - years.first + 1,
-      (index) => years.first + index,
-    );
+    return years;
   }
 }
 
