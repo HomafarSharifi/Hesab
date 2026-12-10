@@ -26,7 +26,6 @@ class WalletSummaryCard extends StatefulWidget {
 }
 
 class _WalletSummaryCardState extends State<WalletSummaryCard> {
-  bool _hideBalance = false;
   int? _selectedWalletId;
 
   @override
@@ -118,61 +117,58 @@ class _WalletSummaryCardState extends State<WalletSummaryCard> {
                       const Spacer(),
                       SizedBox(
                         width: 108,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'کیف پول',
-                              style: TextStyle(
-                                color: foreground,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            SizedBox(
-                              height: 28,
-                              width: double.infinity,
-                              child: selectedWallet == null
-                                  ? Text(
-                                      'کیف پولی موجود نیست',
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: mutedForeground,
-                                        fontSize: 10,
-                                      ),
-                                    )
-                                  : DropdownButtonHideUnderline(
-                                      child: DropdownButton<int>(
-                                        value: selectedWallet.id,
-                                        isDense: true,
-                                        menuWidth: 128,
-                                        alignment: AlignmentDirectional.centerEnd,
-                                        style: TextStyle(
-                                          color: mutedForeground,
-                                          fontSize: 10,
-                                        ),
-                                        items: [
-                                          for (final wallet in widget.wallets)
-                                            DropdownMenuItem(
-                                              value: wallet.id,
-                                              child: Text(
-                                                wallet.name,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                        ],
-                                        onChanged: (walletId) {
-                                          if (walletId != null) {
-                                            setState(
-                                              () => _selectedWalletId = walletId,
-                                            );
-                                          }
-                                        },
-                                      ),
+                        child: selectedWallet == null
+                            ? Text(
+                                'کیف پولی موجود نیست',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: foreground,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              )
+                            : DropdownButtonHideUnderline(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: colors.outlineVariant,
                                     ),
-                            ),
-                          ],
-                        ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: 6,
+                                    end: 4,
+                                  ),
+                                  child: DropdownButton<int>(
+                                    value: selectedWallet.id,
+                                    isDense: true,
+                                    menuWidth: 128,
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    style: TextStyle(
+                                      color: foreground,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    items: [
+                                      for (final wallet in widget.wallets)
+                                        DropdownMenuItem(
+                                          value: wallet.id,
+                                          child: Text(
+                                            wallet.name,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                    ],
+                                    onChanged: (walletId) {
+                                      if (walletId != null) {
+                                        setState(
+                                          () => _selectedWalletId = walletId,
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ),
+                              ),
                       ),
                     ],
                   ),
@@ -192,37 +188,15 @@ class _WalletSummaryCardState extends State<WalletSummaryCard> {
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
-                            _hideBalance
-                                ? '•••••• ؋'
-                                : AmountCodec.formatMoneyMinor(
-                                    selectedWallet?.balanceMinor ?? 0,
-                                  ),
+                            AmountCodec.formatMoneyMinor(
+                              selectedWallet?.balanceMinor ?? 0,
+                            ),
                             style: TextStyle(
                               color: foreground,
-                              fontSize: 34,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
                               height: 1.1,
                             ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      InkWell(
-                        onTap: () =>
-                            setState(() => _hideBalance = !_hideBalance),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: colors.primary.withValues(alpha: .1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            _hideBalance
-                                ? Icons.visibility_off_rounded
-                                : Icons.visibility_rounded,
-                            size: 16,
-                            color: colors.primary,
                           ),
                         ),
                       ),
@@ -237,7 +211,6 @@ class _WalletSummaryCardState extends State<WalletSummaryCard> {
                           icon: Icons.south_west_rounded,
                           title: 'دریافتی',
                           amountMinor: walletTotals.receivedMinor,
-                          hideAmount: _hideBalance,
                           iconColor: colors.primary,
                         ),
                       ),
@@ -247,7 +220,6 @@ class _WalletSummaryCardState extends State<WalletSummaryCard> {
                           icon: Icons.north_east_rounded,
                           title: 'مصرف شده',
                           amountMinor: walletTotals.spentMinor,
-                          hideAmount: _hideBalance,
                           iconColor: colors.primary,
                         ),
                       ),
@@ -268,14 +240,12 @@ class _WalletMiniSummary extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.amountMinor,
-    required this.hideAmount,
     required this.iconColor,
   });
 
   final IconData icon;
   final String title;
   final int? amountMinor;
-  final bool hideAmount;
   final Color iconColor;
 
   @override
@@ -316,11 +286,9 @@ class _WalletMiniSummary extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    hideAmount
-                        ? '•••• ؋'
-                        : (amountMinor == null
-                              ? '—'
-                              : AmountCodec.formatMoneyMinor(amountMinor!)),
+                    amountMinor == null
+                        ? '—'
+                        : AmountCodec.formatMoneyMinor(amountMinor!),
                     style: TextStyle(
                       color: colors.onSurface,
                       fontSize: 12,
