@@ -422,7 +422,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     }
   }
 
-  Widget _buildExpensesContent(BuildContext context) => Directionality(
+  Widget _buildExpensesContent(BuildContext context) {
+    return Directionality(
     textDirection: TextDirection.rtl,
     child: Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
@@ -435,6 +436,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: SizedBox(
@@ -446,6 +448,20 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       _pageIndex = 0;
                     }),
                     decoration: InputDecoration(
+                      isDense: true,
+                      constraints: const BoxConstraints.tightFor(height: 40),
+                      prefixIconConstraints: const BoxConstraints.tightFor(
+                        width: HesabTheme.controlHeight,
+                        height: HesabTheme.controlHeight,
+                      ),
+                      suffixIconConstraints: const BoxConstraints.tightFor(
+                        width: HesabTheme.controlHeight,
+                        height: HesabTheme.controlHeight,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 0,
+                      ),
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: IconButton(
                         tooltip: 'فلتر دسته‌بندی و کیف پول',
@@ -456,22 +472,36 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         icon: const Icon(Icons.filter_list_rounded),
                       ),
                       hintText: 'جستجوی جنس…',
-                      border: const OutlineInputBorder(),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
-              FilledButton.icon(
-                onPressed: _newPurchase,
-                icon: const Icon(Icons.add_rounded, size: 20),
-                label: const Text('ثبت خرید'),
+              SizedBox(
+                height: 40,
+                child: FilledButton.icon(
+                  onPressed: _newPurchase,
+                  icon: const Icon(Icons.add_rounded, size: 20),
+                  label: const Text('ثبت خرید'),
+                ),
               ),
               const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: _showExportDialog,
-                icon: const Icon(Icons.file_download_outlined, size: 18),
-                label: const Text('خروجی گرفتن'),
+              SizedBox(
+                height: 40,
+                child: OutlinedButton.icon(
+                  onPressed: _showExportDialog,
+                  icon: const Icon(Icons.file_download_outlined, size: 18),
+                  label: const Text('خروجی گرفتن'),
+                ),
               ),
             ],
           ),
@@ -551,6 +581,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       ),
     ),
   );
+  }
 }
 
 class _ExpenseFilters {
