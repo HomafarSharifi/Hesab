@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/hesab_theme.dart';
+import '../core/layout/right_scrollbar_behavior.dart';
 import 'hesab_services.dart';
 import 'hesab_shell.dart';
 
@@ -23,8 +24,8 @@ class HesabApp extends StatefulWidget {
 }
 
 class _HesabAppState extends State<HesabApp> {
-  void _toggleTheme(bool isDarkMode) {
-    final mode = isDarkMode ? ThemeMode.light : ThemeMode.dark;
+  void _setDarkMode(bool isDarkMode) {
+    final mode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
     widget.onThemeModeChanged(mode);
   }
 
@@ -39,6 +40,7 @@ class _HesabAppState extends State<HesabApp> {
       theme: HesabTheme.light,
       darkTheme: HesabTheme.dark,
       themeMode: widget.themeMode,
+      scrollBehavior: const RightScrollbarBehavior(),
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.rtl,
@@ -51,7 +53,7 @@ class _HesabAppState extends State<HesabApp> {
           return HesabShell(
             services: widget.services,
             onDatabaseChanged: widget.onDatabaseChanged,
-            onToggleTheme: () => _toggleTheme(isDarkMode),
+            onDarkModeChanged: _setDarkMode,
             isDarkMode: isDarkMode,
           );
         },

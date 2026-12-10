@@ -319,6 +319,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         scrollbarOrientation: ScrollbarOrientation.right,
         child: ListView.separated(
           controller: _itemsScrollController,
+          padding: const EdgeInsets.only(right: 8),
           itemCount: values.length,
           separatorBuilder: (_, _) => const SizedBox(height: 8),
           itemBuilder: (context, index) {

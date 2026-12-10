@@ -10,11 +10,15 @@ class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     required this.services,
     required this.onDatabaseChanged,
+    required this.isDarkMode,
+    required this.onDarkModeChanged,
     super.key,
   });
 
   final HesabServices services;
   final VoidCallback onDatabaseChanged;
+  final bool isDarkMode;
+  final ValueChanged<bool> onDarkModeChanged;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -205,6 +209,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: ListView(
         children: [
           const SizedBox(height: 6),
+          Text(
+            'ظاهر برنامه',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontSize: HesabTheme.fontSection,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: SwitchListTile(
+              secondary: Icon(
+                widget.isDarkMode
+                    ? Icons.dark_mode_rounded
+                    : Icons.light_mode_rounded,
+              ),
+              title: Text(widget.isDarkMode ? 'حالت تاریک' : 'حالت روشن'),
+              subtitle: const Text('تغییر ظاهر برنامه'),
+              value: widget.isDarkMode,
+              onChanged: widget.onDarkModeChanged,
+            ),
+          ),
+          const SizedBox(height: 18),
           Text(
             'مدیریت دیتابیس',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(

@@ -11,16 +11,12 @@ class AppPageHeader extends StatelessWidget {
     required this.title,
     required this.selectedPeriod,
     required this.onPeriodChanged,
-    required this.isDarkMode,
-    required this.onToggleTheme,
     super.key,
   });
 
   final String title;
   final int selectedPeriod;
   final ValueChanged<int> onPeriodChanged;
-  final bool isDarkMode;
-  final VoidCallback onToggleTheme;
 
   @override
   Widget build(BuildContext context) {
@@ -45,11 +41,6 @@ class AppPageHeader extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        _ThemeButton(
-                          compact: true,
-                          isDarkMode: isDarkMode,
-                          onToggleTheme: onToggleTheme,
-                        ),
                         if (isWindows)
                           Expanded(child: _WindowDragArea(height: 40))
                         else
@@ -80,8 +71,7 @@ class AppPageHeader extends StatelessWidget {
                                 ],
                               )
                             : Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.stretch,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Center(child: periodSelector),
                                   Align(
@@ -97,11 +87,6 @@ class AppPageHeader extends StatelessWidget {
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    _ThemeButton(
-                      compact: compact,
-                      isDarkMode: isDarkMode,
-                      onToggleTheme: onToggleTheme,
-                    ),
                     if (isWindows)
                       Expanded(
                         child: _WindowDragArea(height: compact ? 40 : 48),
@@ -139,10 +124,7 @@ class _WindowDragArea extends StatelessWidget {
     try {
       await _channel.invokeMethod<void>('startDragging');
     } on PlatformException {
-
-    } on MissingPluginException {
-
-    }
+    } on MissingPluginException {}
   }
 
   Future<void> _toggleMaximize() =>
@@ -158,41 +140,6 @@ class _WindowDragArea extends StatelessWidget {
       child: SizedBox(height: height),
     ),
   );
-}
-
-class _ThemeButton extends StatelessWidget {
-  const _ThemeButton({
-    required this.compact,
-    required this.isDarkMode,
-    required this.onToggleTheme,
-  });
-
-  final bool compact;
-  final bool isDarkMode;
-  final VoidCallback onToggleTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.surfaceContainerHigh,
-      shape: const CircleBorder(),
-      child: IconButton(
-        tooltip: isDarkMode ? 'روشن‌سازی' : 'حالت شب',
-        onPressed: onToggleTheme,
-        icon: Icon(
-          isDarkMode ? Icons.light_mode_rounded : Icons.nightlight_round,
-          color: colors.primary,
-        ),
-        iconSize: compact ? 20 : 23,
-        padding: EdgeInsets.all(compact ? 8 : 12),
-        constraints: BoxConstraints.tightFor(
-          width: compact ? 40 : 48,
-          height: compact ? 40 : 48,
-        ),
-      ),
-    );
-  }
 }
 
 class _PageTitle extends StatelessWidget {

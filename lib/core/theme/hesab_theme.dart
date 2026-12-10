@@ -115,6 +115,10 @@ abstract final class HesabTheme {
         surfaceTintColor: Colors.transparent,
       ),
       tooltipTheme: const TooltipThemeData(waitDuration: Duration(seconds: 1)),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: const WidgetStatePropertyAll(4),
+        radius: const Radius.circular(4),
+      ),
       dividerColor: brightness == Brightness.dark
           ? const Color(0xFF343C39)
           : const Color(0xFFD4DBD8),

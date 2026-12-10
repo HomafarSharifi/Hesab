@@ -21,14 +21,14 @@ class HesabShell extends StatefulWidget {
   const HesabShell({
     required this.services,
     required this.onDatabaseChanged,
-    required this.onToggleTheme,
+    required this.onDarkModeChanged,
     required this.isDarkMode,
     super.key,
   });
 
   final HesabServices services;
   final VoidCallback onDatabaseChanged;
-  final VoidCallback onToggleTheme;
+  final ValueChanged<bool> onDarkModeChanged;
   final bool isDarkMode;
 
   @override
@@ -143,10 +143,10 @@ class _HesabShellState extends State<HesabShell> {
             final dashboardBottomInset = _selectedIndex == 0
                 ? DashboardScreen.pageInset
                 : 0.0;
-            final expandedPanelHeight = (expandedPageHeight -
-                    dashboardBottomInset)
-                .clamp(0.0, expandedPageHeight)
-                .toDouble();
+            final expandedPanelHeight =
+                (expandedPageHeight - dashboardBottomInset)
+                    .clamp(0.0, expandedPageHeight)
+                    .toDouble();
             final expandedNavigationIsCompact = expandedPageHeight < 760;
             final expandedNavigationHeight = expandedNavigationIsCompact
                 ? _Sidebar.compactLabeledHeight
@@ -193,13 +193,14 @@ class _HesabShellState extends State<HesabShell> {
                                 child: LayoutBuilder(
                                   builder: (context, sidebarConstraints) {
                                     return _Sidebar(
-                                      height: (sidebarConstraints.maxHeight -
-                                              dashboardBottomInset)
-                                          .clamp(
-                                            0.0,
-                                            sidebarConstraints.maxHeight,
-                                          )
-                                          .toDouble(),
+                                      height:
+                                          (sidebarConstraints.maxHeight -
+                                                  dashboardBottomInset)
+                                              .clamp(
+                                                0.0,
+                                                sidebarConstraints.maxHeight,
+                                              )
+                                              .toDouble(),
                                       selectedIndex: _selectedIndex,
                                       items: _navigationItems,
                                       onSelect: _selectPage,
@@ -247,8 +248,6 @@ class _HesabShellState extends State<HesabShell> {
           title: _navigationItems[_selectedIndex].label,
           selectedPeriod: _selectedPeriod,
           onPeriodChanged: _selectPeriod,
-          isDarkMode: widget.isDarkMode,
-          onToggleTheme: widget.onToggleTheme,
         ),
       ),
       Padding(
@@ -290,6 +289,8 @@ class _HesabShellState extends State<HesabShell> {
     _ => SettingsScreen(
       services: widget.services,
       onDatabaseChanged: widget.onDatabaseChanged,
+      isDarkMode: widget.isDarkMode,
+      onDarkModeChanged: widget.onDarkModeChanged,
     ),
   };
 }
