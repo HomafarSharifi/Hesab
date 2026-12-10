@@ -53,13 +53,13 @@ class ExpenseCsvExporter {
     required int pageSize,
     required List<ExpenseRecord> records,
   }) {
-    final rows = <List<Object>>[ExpenseExportTable.headers];
+    final rows = <List<Object>>[ExpenseExportTable.headers.reversed.toList()];
     for (var localIndex = 0; localIndex < records.length; localIndex++) {
       rows.add(
         ExpenseExportTable.valuesFor(
           records[localIndex],
           pageIndex * pageSize + localIndex + 1,
-        ),
+        ).reversed.toList(),
       );
     }
     final csv = rows.map((row) => row.map(_encodeField).join(',')).join('\r\n');

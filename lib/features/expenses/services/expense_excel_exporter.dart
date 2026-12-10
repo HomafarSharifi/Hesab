@@ -117,24 +117,6 @@ class ExpenseExcelExporter {
         pageIndex * pageSize + localIndex + 1,
       );
       sheet.appendRow(rowValues.map(_cellValue).toList());
-      final rowIndex = localIndex + 1;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIndex))
-          .cellStyle = CellStyle(
-        numberFormat: CustomNumericNumFormat(formatCode: '#,##0.##'),
-      );
-      for (final column in [7, 8]) {
-        sheet
-            .cell(
-              CellIndex.indexByColumnRow(
-                columnIndex: column,
-                rowIndex: rowIndex,
-              ),
-            )
-            .cellStyle = CellStyle(
-          numberFormat: CustomNumericNumFormat(formatCode: '#,##0.00'),
-        );
-      }
     }
 
     const widths = <double>[10, 16, 24, 20, 20, 14, 14, 22, 20, 30, 18];
@@ -148,6 +130,9 @@ class ExpenseExcelExporter {
   CellValue _cellValue(Object value) => switch (value) {
     final String text => TextCellValue(text),
     final int integer => IntCellValue(integer),
+    final double decimal
+        when decimal.isFinite && decimal == decimal.truncateToDouble() =>
+      IntCellValue(decimal.toInt()),
     final double decimal => DoubleCellValue(decimal),
     _ => TextCellValue(value.toString()),
   };

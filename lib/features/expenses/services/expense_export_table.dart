@@ -25,11 +25,16 @@ class ExpenseExportTable {
       expense.itemName,
       expense.categoryName,
       expense.walletName,
-      expense.quantityCenti / 100,
+      _number(expense.quantityCenti / 100),
       expense.unitName,
-      expense.unitPriceMinor / 100,
-      expense.amountMinor / 100,
+      _number(expense.unitPriceMinor / 100),
+      _number(expense.amountMinor / 100),
       expense.note ?? '',
     ];
   }
+
+  static Object _number(double value) =>
+      value.isFinite && value == value.truncateToDouble()
+      ? value.toInt()
+      : value;
 }
