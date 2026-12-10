@@ -201,6 +201,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         categoryName: _categoryFilter,
         fromDate: widget.fromDate,
         toDate: widget.toDate,
+        excludeReversed: true,
       );
 
   String _exportFilterSummary() {
@@ -244,6 +245,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           toDate: selection.toDate,
           pageIndex: pageIndex,
           pageSize: selection.pageSize,
+          excludeReversed: true,
         );
         if (page.totalCount != selection.expectedTotalCount) {
           throw StateError('دیتا مصارف تغییر کرده است؛ دوباره تلاش کنید.');
@@ -358,15 +360,15 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               _DetailLine('کیف پول', expense.walletName),
               _DetailLine(
                 'مقدار',
-                '${AmountCodec.formatQuantityCenti(expense.quantityCenti)} ${expense.unitName}',
+                _englishDigits('${AmountCodec.formatQuantityCenti(expense.quantityCenti)} ${expense.unitName}'),
               ),
               _DetailLine(
                 'قیمت هر واحد',
-                AmountCodec.formatMoneyMinor(expense.unitPriceMinor),
+                _englishDigits(AmountCodec.formatMoneyMinor(expense.unitPriceMinor)),
               ),
               _DetailLine(
                 'مجموع',
-                AmountCodec.formatMoneyMinor(expense.amountMinor),
+                _englishDigits(AmountCodec.formatMoneyMinor(expense.amountMinor)),
               ),
               if (expense.note != null && expense.note!.trim().isNotEmpty)
                 _DetailLine('یادداشت', expense.note!),
@@ -385,7 +387,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 
   String _dateLabel(String date) =>
-      JalaliDate.fromGregorian(DateTime.parse(date)).fullDate;
+      _englishDigits(JalaliDate.fromGregorian(DateTime.parse(date)).fullDate);
 
   @override
   Widget build(BuildContext context) => FutureBuilder<ExpensePageResult>(
@@ -771,7 +773,9 @@ class _ExpensesTable extends StatelessWidget {
                       final expense = expenses[index];
                       return ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 40),
-                        child: Padding(
+                        child: Opacity(
+                          opacity: expense.isReversed ? 0.42 : 1,
+                          child: Padding(
                           padding: const EdgeInsetsDirectional.fromSTEB(
                             12,
                             2,
@@ -785,8 +789,9 @@ class _ExpensesTable extends StatelessWidget {
                                 width: 28,
                                 child: _PaddedCell(
                                   child: _CellText(
-                                    _dariDigits(
-                                      pageIndex * pageSize + index + 1,
+                                    _englishDigits(
+                                      (pageIndex * pageSize + index + 1)
+                                          .toString(),
                                     ),
                                   ),
                                 ),
@@ -794,7 +799,7 @@ class _ExpensesTable extends StatelessWidget {
                               Expanded(
                                 flex: 12,
                                 child: _PaddedCell(
-                                  child: _CellText(dateLabel(expense.date)),
+                                  child: _CellText(_englishDigits(dateLabel(expense.date))),
                                 ),
                               ),
                               Expanded(
@@ -822,7 +827,7 @@ class _ExpensesTable extends StatelessWidget {
                                 flex: 11,
                                 child: _PaddedCell(
                                   child: _CellText(
-                                    '${AmountCodec.formatQuantityCenti(expense.quantityCenti)} ${expense.unitName}',
+                                    _englishDigits('${AmountCodec.formatQuantityCenti(expense.quantityCenti)} ${expense.unitName}'),
                                   ),
                                 ),
                               ),
@@ -830,9 +835,7 @@ class _ExpensesTable extends StatelessWidget {
                                 flex: 11,
                                 child: _PaddedCell(
                                   child: _CellText(
-                                    AmountCodec.formatMoneyMinor(
-                                      expense.amountMinor,
-                                    ),
+                                    _englishDigits(AmountCodec.formatMoneyMinor(expense.amountMinor)),
                                     strong: true,
                                   ),
                                 ),
@@ -894,6 +897,7 @@ class _ExpensesTable extends StatelessWidget {
                                 ),
                               ),
                             ],
+                          ),
                           ),
                         ),
                       );
@@ -978,7 +982,7 @@ class _ExpensePaginationBar extends StatelessWidget {
               icon: const Icon(Icons.chevron_left_rounded),
             ),
             Text(
-              'صفحه ${_dariDigits(pageIndex + 1)} از ${_dariDigits(pageCount)}',
+              'صفحه ${pageIndex + 1} از $pageCount',
               style: const TextStyle(fontSize: HesabTheme.fontCaption),
             ),
             IconButton(
@@ -994,9 +998,13 @@ class _ExpensePaginationBar extends StatelessWidget {
   );
 }
 
-String _dariDigits(int value) => value.toString().replaceAllMapped(
-  RegExp(r'\d'),
-  (match) => String.fromCharCode(match.group(0)!.codeUnitAt(0) + 1728),
+String _englishDigits(String value) => value.replaceAllMapped(
+  RegExp('[۰-۹٠-٩]'),
+  (match) {
+    final digit = match.group(0)!.codeUnitAt(0);
+    final ascii = digit >= 0x06F0 ? digit - 0x06F0 : digit - 0x0660;
+    return String.fromCharCode(ascii + 0x30);
+  },
 );
 
 class _CellText extends StatelessWidget {

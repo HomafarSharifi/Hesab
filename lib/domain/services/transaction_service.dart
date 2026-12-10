@@ -506,6 +506,7 @@ class TransactionService {
     DateTime? toDate,
     required int pageIndex,
     int pageSize = ExpensePageResult.defaultPageSize,
+    bool excludeReversed = false,
   }) => FinancialRepository(_database).expensesPage(
     normalizedSearch: normalizedSearch == null
         ? null
@@ -516,6 +517,7 @@ class TransactionService {
     toDate: toDate == null ? null : _dateOnly(toDate),
     pageIndex: pageIndex,
     pageSize: pageSize,
+    excludeReversed: excludeReversed,
   );
 
   Future<int> countExpenses({
@@ -524,6 +526,7 @@ class TransactionService {
     String? categoryName,
     DateTime? fromDate,
     DateTime? toDate,
+    bool excludeReversed = false,
   }) => FinancialRepository(_database).countExpenses(
     normalizedSearch: normalizedSearch == null
         ? null
@@ -532,6 +535,7 @@ class TransactionService {
     categoryName: categoryName,
     fromDate: fromDate == null ? null : _dateOnly(fromDate),
     toDate: toDate == null ? null : _dateOnly(toDate),
+    excludeReversed: excludeReversed,
   );
 
   Future<int> _recordSimpleTransaction({

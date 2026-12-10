@@ -175,6 +175,7 @@ class FinancialRepository {
     String? toDate,
     required int pageIndex,
     int pageSize = ExpensePageResult.defaultPageSize,
+    bool excludeReversed = false,
   }) async {
     if (pageIndex < 0 || pageSize <= 0) {
       throw ArgumentError('Expense page index and size must be valid.');
@@ -185,6 +186,7 @@ class FinancialRepository {
       categoryName: categoryName,
       fromDate: fromDate,
       toDate: toDate,
+      excludeReversed: excludeReversed,
     );
     final countRows = await _database.rawQuery('''
       SELECT COUNT(*) AS total_count
@@ -234,6 +236,7 @@ class FinancialRepository {
     String? categoryName,
     String? fromDate,
     String? toDate,
+    bool excludeReversed = false,
   }) async {
     final filter = _expenseFilter(
       normalizedSearch: normalizedSearch,
@@ -241,6 +244,7 @@ class FinancialRepository {
       categoryName: categoryName,
       fromDate: fromDate,
       toDate: toDate,
+      excludeReversed: excludeReversed,
     );
     final rows = await _database.rawQuery('''
       SELECT COUNT(*) AS total_count
@@ -259,8 +263,15 @@ class FinancialRepository {
     String? categoryName,
     String? fromDate,
     String? toDate,
+    bool excludeReversed = false,
   }) {
     final clauses = <String>["t.transaction_type = 'purchase'"];
+    if (excludeReversed) {
+      clauses.add('''NOT EXISTS (
+        SELECT 1 FROM wallet_transaction reversal
+        WHERE reversal.reversal_of_transaction_id = t.transaction_id
+      )''');
+    }
     final arguments = <Object?>[];
     if (normalizedSearch != null && normalizedSearch.isNotEmpty) {
       clauses.add('instr(i.normalized_name, ?) > 0');
