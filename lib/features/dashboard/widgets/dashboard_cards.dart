@@ -313,6 +313,10 @@ class ExpenseSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final averageExpenseMinor = summary == null || summary!.purchaseCount == 0
+        ? null
+        : (summary!.totalExpenseMinor + summary!.purchaseCount ~/ 2) ~/
+              summary!.purchaseCount;
     return _SummaryCard(
       color: colors.surface,
       child: Column(
@@ -353,6 +357,13 @@ class ExpenseSummaryCard extends StatelessWidget {
                           summary!.totalExpenseMinor,
                         ),
                   label: 'مجموع مصارف',
+                ),
+                Divider(height: 1, color: colors.outlineVariant),
+                _ExpenseMetric(
+                  value: averageExpenseMinor == null
+                      ? '—'
+                      : AmountCodec.formatMoneyMinor(averageExpenseMinor),
+                  label: 'اوسط مصارف',
                 ),
                 Divider(height: 1, color: colors.outlineVariant),
                 _ExpenseMetric(
