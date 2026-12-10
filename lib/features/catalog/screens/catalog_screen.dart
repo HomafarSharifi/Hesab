@@ -166,7 +166,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: FutureBuilder<Object>(
-        key: ValueKey('$_tab-$_search-$_revision'),
+        key: ValueKey('$_tab-$_revision'),
         future: switch (_tab) {
           0 => widget.services.catalog.items(search: _search),
           1 => widget.services.catalog.categories(),
@@ -209,13 +209,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   spacing: 12,
                   runSpacing: 8,
                   children: [
-                    FilledButton.icon(
-                      onPressed: _create,
-                      icon: const Icon(Icons.add),
-                      label: const Text('افزودن'),
-                    ),
                     SizedBox(
-                      width: 240,
+                      width: 320,
                       child: TextField(
                         controller: _searchController,
                         onChanged: (value) => setState(() => _search = value),
@@ -236,9 +231,31 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                   },
                                   icon: const Icon(Icons.close_rounded),
                                 ),
-                          border: const OutlineInputBorder(),
+                          constraints: const BoxConstraints(minHeight: 36),
+                          prefixIconConstraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 36,
+                          ),
+                          suffixIconConstraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 36,
+                          ),
+                          contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                            16,
+                            8,
+                            16,
+                            8,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
                         ),
                       ),
+                    ),
+                    FilledButton.icon(
+                      onPressed: _create,
+                      icon: const Icon(Icons.add),
+                      label: const Text('افزودن'),
                     ),
                   ],
                 ),
